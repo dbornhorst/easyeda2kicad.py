@@ -42,6 +42,68 @@ KiCad ships with its own Python interpreter. If you don't have a separate Python
 
 After installation, run `easyeda2kicad` from the same terminal or KiCad Command Prompt.
 
+## 🍴 Fork workflow (KiCad 10, per-project libraries)
+
+This fork adds a **project mode**. When you run the tool inside a KiCad project (any folder at or below a `.kicad_pro`), or point it at one with `--project`, parts go into that project:
+
+```
+<project>/lib/lib_sym/0_imported.kicad_sym
+<project>/lib/lib_fp/0_imported.pretty/
+<project>/lib/3d_models/            # footprints reference ${KIPRJMOD}/lib/3d_models/...
+```
+
+Both libraries are added to the project's `sym-lib-table` / `fp-lib-table` (reopen the project in KiCad to load them). Passing `--output` or `--global` gives the original behaviour.
+
+### Install
+
+```bash
+make install               # uv tool install --editable → ~/.local/bin/easyeda2kicad (runs this checkout live)
+make install-kicad-plugin  # symlink kicad_plugin/ into ~/Documents/KiCad/10.0/plugins, then restart KiCad
+make uninstall             # removes both
+make test
+```
+
+The KiCad plugin adds an **Import LCSC part** toolbar button (PCB editor, and schematic editor where KiCad supports it). It asks for part numbers, then runs the CLI against the open project. Extra flags can be typed after the part numbers, e.g. `C2040 C20197 --overwrite`. Requires *Preferences → Plugins → Enable KiCad API*.
+
+### Usage
+
+```bash
+cd ~/my_project
+easyeda2kicad C2040 C20197          # symbol + footprint + 3D model (default "full")
+easyeda2kicad C2040 --symbol         # just the symbol
+easyeda2kicad C2040 --project ~/my_project --sym-lib lib/lib_sym/mcu --fp-lib lib/lib_fp/mcu
+easyeda2kicad C2040 --no-register    # don't touch the lib tables
+```
+
+### Settings
+
+Optional TOML files, lowest to highest priority: built-in defaults → `~/.config/easyeda2kicad/config.toml` → `<project>/easyeda2kicad.toml` → `--config FILE` → CLI flags.
+
+```toml
+[library]                 # paths relative to the project folder
+sym_lib   = "lib/lib_sym/0_imported.kicad_sym"
+fp_lib    = "lib/lib_fp/0_imported.pretty"
+model_dir = "lib/3d_models"
+svg_dir   = "lib/svgs"
+register_tables = true
+
+[defaults]
+full = true               # no --symbol/--footprint/--3d/--svg means all three
+overwrite = false
+use_cache = false
+
+[custom_fields]           # added to every symbol; --custom-field wins
+Supplier = "LCSC"
+```
+
+Library nicknames come from the file names (`0_imported`).
+
+### Syncing with upstream
+
+```bash
+git fetch upstream && git merge upstream/master
+```
+
 ## 💻 Usage
 
 ```bash

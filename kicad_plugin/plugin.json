@@ -1,0 +1,21 @@
+{
+  "$schema": "https://go.kicad.org/api/schemas/v1",
+  "identifier": "com.github.dbornhorst.easyeda2kicad",
+  "name": "easyeda2kicad",
+  "description": "Import LCSC/EasyEDA parts (symbol, footprint, 3D model) into the open project's libraries.",
+  "runtime": {
+    "type": "python"
+  },
+  "actions": [
+    {
+      "identifier": "import-lcsc",
+      "name": "Import LCSC part",
+      "description": "Import LCSC parts into this project's lib/ folder",
+      "entrypoint": "import_lcsc.py",
+      "show-button": true,
+      "scopes": ["pcb", "schematic"],
+      "icons-light": ["icon_light_24.png", "icon_light_48.png"],
+      "icons-dark": ["icon_dark_24.png", "icon_dark_48.png"]
+    }
+  ]
+}

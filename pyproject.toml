@@ -45,6 +45,10 @@ target-version = "py39"
 select = ["S"]
 
 [tool.ruff.lint.per-file-ignores]
+"kicad_plugin/**" = [
+    "S603",  # runs osascript and the easyeda2kicad CLI with an argv list, no shell
+    "S112",  # skip document types the running KiCad doesn't support
+]
 "tests/**" = [
     "S101",  # assert is expected and correct in pytest tests
     "S108",  # /tmp/... strings in tests are regex patterns, not real paths
